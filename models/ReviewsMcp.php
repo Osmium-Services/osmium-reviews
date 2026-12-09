@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Reviews\Models;
 
-use Osmium\Core\Library\Masking;
-
 /**
  * Osmium Reviews' tool for the /mcp endpoint, offered through core's `mcp.tools` hook: one read-only summary of
- * the reviews waiting for approval. Reviewer names and emails are visitor-supplied and personal, so they only
- * appear masked (first and last letters kept) and the review text and IP addresses are never returned. The
- * review id is what identifies a review. There are no write tools: reviews are published by a person in the admin.
+ * the reviews waiting for approval. Reviewer names and emails are visitor-supplied and personal, so they are never
+ * returned, not even masked, and neither are the review text and IP addresses. The review id is what identifies
+ * a review. There are no write tools: reviews are published by a person in the admin.
  */
 class ReviewsMcp
 {
@@ -26,7 +24,7 @@ class ReviewsMcp
         return [
             [
                 'name' => 'reviews_waiting',
-                'description' => 'Product reviews awaiting approval: how many are waiting, the date of the oldest, how many are published with their average star rating, and up to 20 products with reviews waiting (how many, oldest date, average stars, how many are from verified purchasers). Also lists the 20 oldest waiting reviews by id with product, stars, date, verified purchase and the reviewer name and email masked (first and last letters only, for example G***n C*x and g*******x@g***l.com). Review text and IP addresses are never returned. Read only: reviews can only be approved or rejected in the admin, using the review id.',
+                'description' => 'Product reviews awaiting approval: how many are waiting, the date of the oldest, how many are published with their average star rating, and up to 20 products with reviews waiting (how many, oldest date, average stars, how many are from verified purchasers). Also lists the 20 oldest waiting reviews by id with product, stars, date and verified purchase. Reviewer names, emails, review text and IP addresses are never returned. Read only: reviews can only be approved or rejected in the admin, using the review id.',
                 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()],
                 'handler' => self::class . '::reviewsWaiting',
             ],
@@ -98,8 +96,6 @@ class ReviewsMcp
             'rating' => (int) $row['rating'],
             'submitted' => self::date($row['submitted_at'] ?? null),
             'verified_purchase' => (int) $row['verified_purchase'] === 1,
-            'reviewer' => Masking::name((string) ($row['name'] ?? '')),
-            'email' => Masking::email((string) ($row['contact'] ?? '')),
         ];
     }
 
