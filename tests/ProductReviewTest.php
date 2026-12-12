@@ -22,6 +22,7 @@ final class ProductReviewTest extends ShopDatabaseTestCase
         $this->reviews = new ProductReview($this->db);
     }
 
+    /** @param array<string, mixed> $changes */
     private function add(int $productId, array $changes = [], bool $published = false, ?string $ip = '10.0.0.1'): int
     {
         $review = \array_merge(['name' => 'Sam', 'contact' => 'sam@example.com', 'product_id' => $productId, 'rating' => 4, 'content' => 'Good'], $changes);

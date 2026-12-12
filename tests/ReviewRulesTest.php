@@ -14,11 +14,16 @@ require_once __DIR__ . '/../models/ReviewRules.php';
  */
 final class ReviewRulesTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $changes
+     * @return array<string, mixed>
+     */
     private function valid(array $changes = []): array
     {
         return \array_merge(['name' => 'Sam', 'email' => 'sam@example.com', 'pid' => '12', 'rating' => '4', 'message' => 'Works well'], $changes);
     }
 
+    /** @param array<string, mixed> $changes */
     private function errorFor(array $changes): ?string
     {
         return ReviewRules::check($this->valid($changes))['error'];

@@ -16,6 +16,7 @@ require_once __DIR__ . '/../models/ReviewPageData.php';
  */
 final class ReviewPageDataTest extends TestCase
 {
+    /** @return array<string, mixed> */
     private function row(int $id, int $rating, string $content = 'Fine'): array
     {
         return ['id' => $id, 'name' => 'Sam', 'contact' => 'sam@example.com', 'rating' => $rating, 'content' => $content, 'created_at' => '2026-10-10 12:00:00', 'verified_purchase' => 0];

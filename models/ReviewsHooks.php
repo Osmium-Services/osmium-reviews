@@ -18,6 +18,7 @@ class ReviewsHooks
      * product.page.data: the product's published reviews, their count and average, and the visitor's one-time notice.
      *
      * @param array{productId: int, dataSource: object} $payload
+     * @return array<string, mixed>
      */
     public static function productPageData(array $payload): array
     {
@@ -33,6 +34,7 @@ class ReviewsHooks
      * dashboard.widgets: the "Pending reviews" card.
      *
      * @param array{osmium: object, role: string} $payload
+     * @return array<string, mixed>
      */
     public static function dashboard(array $payload): array
     {
@@ -44,6 +46,7 @@ class ReviewsHooks
     /**
      * email.samples: the new-review notification, for the admin's Email test tool.
      *
+     * @param array<string, mixed> $payload
      * @return array{id: string, label: string, group: string, handler: string}
      */
     public static function emailSamples(array $payload): array

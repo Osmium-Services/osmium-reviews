@@ -17,7 +17,7 @@ require_once __DIR__ . '/../models/ReviewSubmission.php';
  */
 final class ReviewSubmissionTest extends ShopDatabaseTestCase
 {
-    /** @var array<int, array{review: array, productName: string}> */
+    /** @var array<int, array{review: array<string, mixed>, productName: string}> */
     private array $notified = [];
 
     private function submission(): ReviewSubmission
@@ -32,6 +32,10 @@ final class ReviewSubmissionTest extends ShopDatabaseTestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $changes
+     * @return array<string, mixed>
+     */
     private function input(int $productId, array $changes = []): array
     {
         return \array_merge(['name' => 'Sam', 'email' => 'sam@example.com', 'pid' => (string) $productId, 'rating' => '5', 'message' => 'Great'], $changes);
@@ -66,6 +70,7 @@ final class ReviewSubmissionTest extends ShopDatabaseTestCase
         )->execute();
     }
 
+    /** @return array<string, mixed> */
     private function storedReview(): array
     {
         return (new ProductReview($this->db))->listActive()[0];

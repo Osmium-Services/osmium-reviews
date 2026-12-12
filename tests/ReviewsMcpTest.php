@@ -15,6 +15,10 @@ require_once __DIR__ . '/../models/ReviewsMcp.php';
  */
 final class ReviewsMcpTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return $overrides + [

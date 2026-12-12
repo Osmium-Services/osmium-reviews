@@ -17,7 +17,9 @@ class ReviewSubmission
     private const MAX_PER_HOUR = 3;
     private const WINDOW_MINUTES = 60;
 
-    /** @param callable(array, string): void $notify Called with the saved review and its product's name */
+    /**
+     * @param callable(array<string, mixed>, string): void $notify Called with the saved review and its product's name
+     */
     public function __construct(private ProductReview $reviews, private $notify) {}
 
     /**
@@ -46,6 +48,7 @@ class ReviewSubmission
         return ['ok' => true, 'error' => null, 'productUrl' => $this->reviews->productPageUrl($productId)];
     }
 
+    /** @return array<string, mixed> */
     private function refused(string $error): array
     {
         return ['ok' => false, 'error' => $error, 'productUrl' => null];
@@ -61,6 +64,7 @@ class ReviewSubmission
         return $recent >= self::MAX_PER_HOUR;
     }
 
+    /** @param array<string, mixed> $review */
     private function tellTheTeam(array $review): void
     {
         try {

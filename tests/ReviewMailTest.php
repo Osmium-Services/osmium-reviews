@@ -14,6 +14,7 @@ require_once __DIR__ . '/../models/ReviewMail.php';
  */
 final class ReviewMailTest extends TestCase
 {
+    /** @return array<string, mixed> */
     private function review(): array
     {
         return ['name' => 'Sam <b>', 'contact' => 'sam@example.com', 'product_id' => 4, 'rating' => 4, 'content' => "Line one\nLine two"];

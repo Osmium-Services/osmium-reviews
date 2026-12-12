@@ -72,6 +72,7 @@ class ReviewsController extends AdminController
         $this->setView('reviews/edit.phtml');
     }
 
+    /** @param array<string, mixed>|null $stored */
     private function prepareFormData(ProductReview $reviews, ?array $stored, int $id, ?string $error): void
     {
         $this->data['admin']['review'] = $this->formatForEdit($error ? $this->submittedFields($id) : $stored);
@@ -80,7 +81,7 @@ class ReviewsController extends AdminController
         $this->data['admin']['showSavedMessage'] = $this->takeSavedFlag();
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -108,6 +109,7 @@ class ReviewsController extends AdminController
     // Actions
     // =========================================================================
 
+    /** @return array<string, mixed> */
     private function run(string $action, int $id): array
     {
         $reviews = new ProductReview($this->osmium->dataSource);
@@ -122,6 +124,7 @@ class ReviewsController extends AdminController
         };
     }
 
+    /** @return array<string, mixed> */
     private function change(callable $apply, int $id, string $label, string $action): array
     {
         $apply();
@@ -130,6 +133,7 @@ class ReviewsController extends AdminController
         return ['success' => true, 'action' => $action, 'id' => $id];
     }
 
+    /** @return array<string, mixed> */
     private function permanentlyDelete(ProductReview $reviews, int $id): array
     {
         $notAdmin = !$this->isAdmin();
@@ -141,6 +145,7 @@ class ReviewsController extends AdminController
         return ['success' => true, 'action' => 'permanently_delete', 'id' => $id];
     }
 
+    /** @return array<string, mixed> */
     private function purgeDeleted(ProductReview $reviews): array
     {
         $notAdmin = !$this->isAdmin();
@@ -178,6 +183,7 @@ class ReviewsController extends AdminController
         return null;
     }
 
+    /** @param array<string, mixed> $fields */
     private function store(ProductReview $reviews, int $id, array $fields): int
     {
         $name = $fields['name'];
@@ -194,6 +200,10 @@ class ReviewsController extends AdminController
         return $newId;
     }
 
+    /**
+     * @param list<string> $kept
+     * @param list<array<string, mixed>> $uploads
+     */
     private function savePhotos(ProductReview $reviews, int $id, ?string $stored, array $kept, array $uploads): void
     {
         $unchanged = $uploads === [] && \count($kept) === \count(ReviewText::photoPaths($stored));
@@ -212,6 +222,10 @@ class ReviewsController extends AdminController
         $this->admin->model->changelog->log(description: 'Changed the photos of review #' . $id, recordType: self::RECORD_TYPE, recordId: $id);
     }
 
+    /**
+     * @param array<string, mixed> $fields
+     * @return array<string, mixed>
+     */
     private function asNewReview(array $fields): array
     {
         return [
@@ -223,6 +237,7 @@ class ReviewsController extends AdminController
         ];
     }
 
+    /** @return array<string, mixed> */
     private function submittedFields(int $id): array
     {
         $input = Input::post();
@@ -240,6 +255,7 @@ class ReviewsController extends AdminController
         ];
     }
 
+    /** @param array<string, mixed> $fields */
     private function problem(array $fields): ?string
     {
         $noProduct = $fields['product_id'] < 1;
@@ -272,6 +288,10 @@ class ReviewsController extends AdminController
     // Row shaping
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $review
+     * @return array<string, mixed>
+     */
     private function formatReview(array $review): array
     {
         $title = (string) ($review['product_title'] ?? '');
@@ -300,6 +320,10 @@ class ReviewsController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $review
+     * @return array<string, mixed>
+     */
     private function formatRecentReview(array $review): array
     {
         $changed = \max($review['updated_at'] ?? '', $review['deleted_at'] ?? '', $review['submitted_at']);
@@ -317,6 +341,10 @@ class ReviewsController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $review
+     * @return array<string, mixed>
+     */
     private function formatDeletedReview(array $review): array
     {
         return [
@@ -330,6 +358,10 @@ class ReviewsController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed>|null $review
+     * @return array<string, mixed>
+     */
     private function formatForEdit(?array $review): array
     {
         $submitted = $review['submitted_at'] ?? null;

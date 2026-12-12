@@ -30,7 +30,10 @@ class ReviewWidget
         ];
     }
 
-    /** @return array{text: string, sub: string, route: string} */
+    /**
+     * @param array<string, mixed> $row
+     * @return array{text: string, sub: string, route: string}
+     */
     private static function line(array $row): array
     {
         $product = $row['product_title'] ?? null;

@@ -26,7 +26,11 @@ class ReviewPhotos
         return self::DIR . '/' . $reviewId . '/';
     }
 
-    /** The uploaded files in $_FILES['new_photos'] as a plain list, with empty slots left out */
+    /**
+     * The uploaded files in $_FILES['new_photos'] as a plain list, with empty slots left out
+     * @param array<string, mixed>|null $files
+     * @return list<array<string, mixed>>
+     */
     public static function uploads(?array $files): array
     {
         if ($files === null || !\is_array($files['name'] ?? null)) return [];
@@ -40,7 +44,11 @@ class ReviewPhotos
         return $uploads;
     }
 
-    /** Only paths the review already has can be kept, so a posted path can never point somewhere new */
+    /**
+     * Only paths the review already has can be kept, so a posted path can never point somewhere new
+     * @param array<int|string, mixed> $posted
+     * @return list<string>
+     */
     public static function kept(array $posted, ?string $stored): array
     {
         $current = ReviewText::photoPaths($stored);
@@ -48,7 +56,10 @@ class ReviewPhotos
         return \array_values(\array_filter($current, static fn(string $path): bool => \in_array($path, $posted, true)));
     }
 
-    /** What is wrong with the chosen photos, in words for the admin, or null */
+    /**
+     * What is wrong with the chosen photos, in words for the admin, or null
+     * @param list<array<string, mixed>> $uploads
+     */
     public static function problem(int $keptCount, array $uploads): ?string
     {
         if ($keptCount + \count($uploads) > self::MAX_PHOTOS) return 'A review can have up to ' . self::MAX_PHOTOS . ' photos';
@@ -65,6 +76,7 @@ class ReviewPhotos
      * Save the new uploads into the review's folder and delete the removed photos from it.
      *
      * @param string[] $kept Paths that stay
+     * @param list<array<string, mixed>> $uploads
      * @return string|null The review's photo paths one per line, or null when there are none
      * @throws \RuntimeException|\InvalidArgumentException when a photo can't be saved
      */

@@ -40,7 +40,10 @@ class ProductReview extends Model
         return (int) $this->database->lastInsertId();
     }
 
-    /** A review whether or not it is deleted (check deleted_at), or null when there is no such review */
+    /**
+     * A review whether or not it is deleted (check deleted_at), or null when there is no such review
+     * @return array<string, mixed>|null
+     */
     public function get(int $id): ?array
     {
         $row = $this->one('review-get.sql', [':id' => $id]);
@@ -195,16 +198,25 @@ class ProductReview extends Model
         return $this->many('review-list-products.sql', []);
     }
 
+    /** @param array<string, mixed> $bindings */
     private function run(string $file, array $bindings): void
     {
         $this->database->prepare(sql: $this->loadSqlFile($file), bindings: $bindings)->execute();
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     * @return array<string, mixed>|false
+     */
     private function one(string $file, array $bindings): array|false
     {
         return $this->database->prepare(sql: $this->loadSqlFile($file), bindings: $bindings)->single();
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     * @return list<array<string, mixed>>
+     */
     private function many(string $file, array $bindings): array
     {
         return $this->database->prepare(sql: $this->loadSqlFile($file), bindings: $bindings)->resultset();
