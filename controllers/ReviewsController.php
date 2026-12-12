@@ -204,6 +204,8 @@ class ReviewsController extends AdminController
         } catch (\RuntimeException | \InvalidArgumentException $e) {
             $_SESSION['reviews_saved'] = true;
             $this->redirect('reviews/edit/?id=' . $id); // The review is saved; only the photos failed
+
+            return;
         }
 
         $reviews->setPhotos($id, $photos);

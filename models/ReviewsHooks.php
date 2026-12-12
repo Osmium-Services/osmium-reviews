@@ -23,7 +23,7 @@ class ReviewsHooks
     {
         $rows = (new ProductReview($payload['dataSource']))->publishedForProduct((int) $payload['productId']);
 
-        $hasSession = isset($_SESSION) && \is_array($_SESSION);
+        $hasSession = isset($_SESSION);
         $notice = $hasSession ? ReviewPageData::takeNotice($_SESSION) : null;
 
         return ReviewPageData::build(rows: $rows, notice: $notice);

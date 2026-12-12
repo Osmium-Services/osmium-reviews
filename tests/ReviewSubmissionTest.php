@@ -127,7 +127,8 @@ final class ReviewSubmissionTest extends ShopDatabaseTestCase
         $product = $this->createTestProduct();
         $submission = $this->submission();
         foreach ([1, 2, 3] as $attempt) {
-            $this->assertTrue($submission->submit(input: $this->input($product), ipAddress: '10.5.5.5')['ok']);
+            $accepted = $submission->submit(input: $this->input($product), ipAddress: '10.5.5.5');
+            $this->assertTrue($accepted['ok']);
         }
 
         $result = $submission->submit(input: $this->input($product), ipAddress: '10.5.5.5');
