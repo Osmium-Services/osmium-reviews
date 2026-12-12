@@ -65,7 +65,7 @@ final class ReviewsHooksTest extends ShopDatabaseTestCase
         $this->review($product, 4, true);
 
         $osmium = (object) ['dataSource' => $this->db];
-        $widget = ReviewsHooks::dashboard(['osmium' => $osmium, 'role' => 'admin']);
+        $widget = ReviewsHooks::dashboard(['osmium' => $osmium, 'role' => 'admin']); // @phpstan-ignore argument.type (test double stands in for Osmium)
 
         $this->assertSame($before + 1, $widget['count']);
     }
@@ -83,7 +83,7 @@ final class ReviewsHooksTest extends ShopDatabaseTestCase
     {
         $config = (object) ['site' => (object) ['name' => 'Pest', 'FQDN' => 'https://example.com']];
 
-        $brand = ReviewsHooks::brand($config);
+        $brand = ReviewsHooks::brand($config); // @phpstan-ignore argument.type (test double stands in for Osmium)
 
         $this->assertSame('Pest', $brand['siteName']);
         $this->assertArrayHasKey('logoUrl', $brand);

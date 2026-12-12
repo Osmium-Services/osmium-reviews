@@ -16,7 +16,7 @@ require_once __DIR__ . '/../models/ReviewPageData.php';
  */
 final class ReviewPageDataTest extends TestCase
 {
-    /** @return array<string, mixed> */
+    /** @return array{id: int, name: string, contact: string, rating: int, content: string, created_at: string, verified_purchase: int} */
     private function row(int $id, int $rating, string $content = 'Fine'): array
     {
         return ['id' => $id, 'name' => 'Sam', 'contact' => 'sam@example.com', 'rating' => $rating, 'content' => $content, 'created_at' => '2026-10-10 12:00:00', 'verified_purchase' => 0];
@@ -47,7 +47,9 @@ final class ReviewPageDataTest extends TestCase
         $data = ReviewPageData::build(rows: [$this->row(1, 5)], notice: null);
 
         $this->assertArrayNotHasKey('contact', $data['reviews'][0]);
-        $this->assertStringNotContainsString('sam@example.com', \json_encode($data));
+        $json = \json_encode($data);
+        $this->assertIsString($json);
+        $this->assertStringNotContainsString('sam@example.com', $json);
     }
 
     public function test_the_text_is_given_as_safe_html(): void

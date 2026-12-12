@@ -195,7 +195,10 @@ class ProductReview extends Model
     /** @return array<int, array{id: int, model_name: string, reference: ?string}> Live products for the edit page's picker */
     public function listProducts(): array
     {
-        return $this->many('review-list-products.sql', []);
+        /** @var array<int, array{id: int, model_name: string, reference: ?string}> $products */
+        $products = $this->many('review-list-products.sql', []);
+
+        return $products;
     }
 
     /** @param array<string, mixed> $bindings */

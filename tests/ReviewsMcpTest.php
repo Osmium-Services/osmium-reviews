@@ -94,6 +94,7 @@ final class ReviewsMcpTest extends TestCase
 
         $shape = ReviewsMcp::shape([], [], [$row]);
         $json = \json_encode($shape);
+        $this->assertIsString($json);
 
         $this->assertSame([
             'id' => 12, 'product' => 'Seed Globex Panel 400W', 'rating' => 4, 'submitted' => '2026-10-03', 'verified_purchase' => true,
@@ -111,7 +112,9 @@ final class ReviewsMcpTest extends TestCase
 
         $this->assertArrayNotHasKey('email', $shape['oldest_waiting_reviews'][0]);
         $this->assertArrayNotHasKey('reviewer', $shape['oldest_waiting_reviews'][0]);
-        $this->assertStringNotContainsString('ignore', \json_encode($shape));
+        $json = \json_encode($shape);
+        $this->assertIsString($json);
+        $this->assertStringNotContainsString('ignore', $json);
     }
 
     public function test_only_20_waiting_reviews_are_listed(): void

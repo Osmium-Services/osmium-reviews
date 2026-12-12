@@ -48,7 +48,7 @@ class ReviewSubmission
         return ['ok' => true, 'error' => null, 'productUrl' => $this->reviews->productPageUrl($productId)];
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{ok: bool, error: ?string, productUrl: ?string} */
     private function refused(string $error): array
     {
         return ['ok' => false, 'error' => $error, 'productUrl' => null];

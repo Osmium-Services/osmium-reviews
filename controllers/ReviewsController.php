@@ -183,7 +183,7 @@ class ReviewsController extends AdminController
         return null;
     }
 
-    /** @param array<string, mixed> $fields */
+    /** @param array{id: int, product_id: int, name: string, contact: ?string, rating: int, content: ?string, is_published: int, photos: array<string>} $fields */
     private function store(ProductReview $reviews, int $id, array $fields): int
     {
         $name = $fields['name'];
@@ -223,8 +223,8 @@ class ReviewsController extends AdminController
     }
 
     /**
-     * @param array<string, mixed> $fields
-     * @return array<string, mixed>
+     * @param array{id: int, product_id: int, name: string, contact: ?string, rating: int, content: ?string, is_published: int, photos: array<string>} $fields
+     * @return array{name: string, contact: string, product_id: int, rating: int, content: string}
      */
     private function asNewReview(array $fields): array
     {
@@ -237,7 +237,7 @@ class ReviewsController extends AdminController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{id: int, product_id: int, name: string, contact: ?string, rating: int, content: ?string, is_published: int, photos: array<string>} */
     private function submittedFields(int $id): array
     {
         $input = Input::post();
@@ -315,7 +315,7 @@ class ReviewsController extends AdminController
             'reviewerDisplay' => $reviewerDisplay,
             'ratingStars' => ReviewText::stars((int) $review['rating']),
             'contentPreview' => ReviewText::preview($review['content']),
-            'submittedDate' => \date('d M Y', $submittedTimestamp),
+            'submittedDate' => \date('d M Y', $submittedTimestamp ?: 0),
             'submittedTimestamp' => $submittedTimestamp,
         ];
     }
@@ -335,7 +335,7 @@ class ReviewsController extends AdminController
             'reviewerName' => \htmlspecialchars((string) $review['name']),
             'productTitle' => \htmlspecialchars((string) ($review['product_title'] ?? 'Unknown')),
             'ratingStars' => ReviewText::stars((int) $review['rating']),
-            'updatedDate' => \date('j M Y, g:ia', \strtotime((string) $changed)),
+            'updatedDate' => \date('j M Y, g:ia', (\strtotime((string) $changed) ?: 0)),
             'changed_by' => $review['changed_by'] ?? null,
             'changed_by_avatar' => $review['changed_by_avatar'] ?? null,
         ];
@@ -352,7 +352,7 @@ class ReviewsController extends AdminController
             'reviewerName' => \htmlspecialchars((string) $review['name']),
             'productTitle' => \htmlspecialchars((string) ($review['product_title'] ?? 'Unknown')),
             'ratingStars' => ReviewText::stars((int) $review['rating']),
-            'deletedDate' => \date('d M Y', \strtotime((string) $review['deleted_at'])),
+            'deletedDate' => \date('d M Y', (\strtotime((string) $review['deleted_at']) ?: 0)),
             'changed_by' => $review['changed_by'] ?? null,
             'changed_by_avatar' => $review['changed_by_avatar'] ?? null,
         ];
@@ -376,7 +376,7 @@ class ReviewsController extends AdminController
             'photos' => \is_array($review['photos'] ?? null) ? $review['photos'] : ReviewText::photoPaths($review['photos'] ?? null),
             'is_published' => (int) ($review['is_published'] ?? 0),
             'verified_purchase' => (int) ($review['verified_purchase'] ?? 0),
-            'submittedFormatted' => $submitted ? \date('d M Y H:i', \strtotime((string) $submitted)) : null,
+            'submittedFormatted' => $submitted ? \date('d M Y H:i', (\strtotime((string) $submitted) ?: 0)) : null,
         ];
     }
 
