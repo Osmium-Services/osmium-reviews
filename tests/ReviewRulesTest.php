@@ -41,16 +41,20 @@ final class ReviewRulesTest extends TestCase
     {
         $result = ReviewRules::check($this->valid(['name' => '  Sam  ', 'message' => "  Nice\n"]));
 
-        $this->assertSame('Sam', $result['review']['name']);
-        $this->assertSame('Nice', $result['review']['content']);
+        $review = $result['review'];
+        $this->assertNotNull($review);
+        $this->assertSame('Sam', $review['name']);
+        $this->assertSame('Nice', $review['content']);
     }
 
     public function test_the_message_is_optional(): void
     {
         $result = ReviewRules::check($this->valid(['message' => '   ']));
 
+        $review = $result['review'];
         $this->assertNull($result['error']);
-        $this->assertSame('', $result['review']['content']);
+        $this->assertNotNull($review);
+        $this->assertSame('', $review['content']);
     }
 
     public function test_a_name_is_required(): void

@@ -15,7 +15,7 @@ class ReviewRules
 
     /**
      * @param array<string, mixed> $input The submitted fields: name, email, pid, rating, message
-     * @return array{error: ?string, review: ?array{name: string, contact: string, product_id: int, rating: int, content: string}}
+     * @return array{error: string, review: null}|array{error: null, review: array{name: string, contact: string, product_id: int, rating: int, content: string}}
      */
     public static function check(array $input): array
     {

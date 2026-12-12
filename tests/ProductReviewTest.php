@@ -35,7 +35,7 @@ final class ProductReviewTest extends ShopDatabaseTestCase
         $before = $this->reviews->countPending();
         $id = $this->add($this->createTestProduct());
 
-        $this->assertSame(0, (int) $this->reviews->get($id)['is_published']);
+        $this->assertSame(0, (int) $this->found($id)['is_published']);
         $this->assertSame($before + 1, $this->reviews->countPending());
     }
 
@@ -70,10 +70,10 @@ final class ProductReviewTest extends ShopDatabaseTestCase
         $id = $this->add($this->createTestProduct());
 
         $this->reviews->setPublished(id: $id, published: true);
-        $this->assertSame(1, (int) $this->reviews->get($id)['is_published']);
+        $this->assertSame(1, (int) $this->found($id)['is_published']);
 
         $this->reviews->setPublished(id: $id, published: false);
-        $this->assertSame(0, (int) $this->reviews->get($id)['is_published']);
+        $this->assertSame(0, (int) $this->found($id)['is_published']);
     }
 
     public function test_deleting_moves_a_review_to_the_bin_and_restore_brings_it_back(): void
@@ -113,7 +113,7 @@ final class ProductReviewTest extends ShopDatabaseTestCase
 
         $this->reviews->update(id: $id, fields: ['product_id' => $product, 'name' => 'Pat', 'contact' => 'pat@example.com', 'rating' => 2, 'content' => 'Meh', 'is_published' => 1]);
 
-        $row = $this->reviews->get($id);
+        $row = $this->found($id);
         $this->assertSame(['Pat', 'pat@example.com', 2, 'Meh', 1], [$row['name'], $row['contact'], (int) $row['rating'], $row['content'], (int) $row['is_published']]);
     }
 
@@ -242,7 +242,16 @@ final class ProductReviewTest extends ShopDatabaseTestCase
         $verified = $this->reviews->create(review: $review, ipAddress: null, verifiedPurchase: true);
         $plain = $this->reviews->create(review: $review, ipAddress: null);
 
-        $this->assertSame(1, (int) $this->reviews->get($verified)['verified_purchase']);
-        $this->assertSame(0, (int) $this->reviews->get($plain)['verified_purchase']);
+        $this->assertSame(1, (int) $this->found($verified)['verified_purchase']);
+        $this->assertSame(0, (int) $this->found($plain)['verified_purchase']);
+    }
+
+    /** @return array<string, mixed> */
+    private function found(int $id): array
+    {
+        $row = $this->reviews->get($id);
+        $this->assertNotNull($row);
+
+        return $row;
     }
 }

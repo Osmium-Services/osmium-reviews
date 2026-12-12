@@ -40,7 +40,11 @@ class ReviewsHooks
      */
     public static function dashboard(array $payload): array
     {
-        $reviews = new ProductReview($payload['osmium']->dataSource);
+        $database = $payload['osmium']->dataSource;
+        $noDatabase = $database === null;
+        if ($noDatabase) throw new \LogicException('The database is not connected');
+
+        $reviews = new ProductReview($database);
 
         /** @var array<int, array{id: int, name: string, rating: int, product_title: ?string}> $rows */
         $rows = $reviews->listPending(self::DASHBOARD_LINES);
@@ -68,12 +72,14 @@ class ReviewsHooks
     public static function sendSampleEmail(array $payload): array
     {
         $sample = ReviewMail::sample();
-        $osmium = $payload['osmium'];
+        $config = $payload['osmium']->config;
+        $noConfig = $config === null;
+        if ($noConfig) throw new \LogicException('The site config is not loaded');
 
-        return MailerFactory::make($osmium->config)->send(
+        return MailerFactory::make($config)->send(
             recipients: ReviewMail::recipients([$payload['toEmail']]),
             subject: ReviewMail::SUBJECT,
-            htmlBody: ReviewMail::html(review: $sample['review'], productName: $sample['productName'], brand: self::brand($osmium->config)),
+            htmlBody: ReviewMail::html(review: $sample['review'], productName: $sample['productName'], brand: self::brand($config)),
         );
     }
 

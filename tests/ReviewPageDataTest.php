@@ -81,6 +81,7 @@ final class ReviewPageDataTest extends TestCase
 
         $notice = ReviewPageData::takeNotice($session);
 
+        $this->assertNotNull($notice);
         $this->assertSame('sent', $notice['status']);
         $this->assertArrayNotHasKey('review_notice', $session);
         $this->assertNull(ReviewPageData::takeNotice($session));

@@ -29,10 +29,9 @@ class ReviewSubmission
     public function submit(array $input, ?string $ipAddress): array
     {
         $checked = ReviewRules::check($input);
-        $invalid = $checked['error'] !== null;
-        if ($invalid) return $this->refused($checked['error']);
-
         $review = $checked['review'];
+        if ($review === null) return $this->refused($checked['error'] ?? self::TECHNICAL_PROBLEM);
+
         $productId = $review['product_id'];
 
         $productMissing = !$this->reviews->productExists($productId);

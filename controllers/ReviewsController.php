@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Reviews\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\Input;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Reviews\Models\ProductReview;
@@ -27,7 +28,7 @@ class ReviewsController extends AdminController
     public function index(): void
     {
 
-        $reviews = new ProductReview($this->osmium->dataSource);
+        $reviews = new ProductReview($this->database());
         $active = $reviews->listActive();
         $publishedCount = \count(\array_filter($active, static fn(array $row): bool => (bool) $row['is_published']));
 
@@ -46,7 +47,7 @@ class ReviewsController extends AdminController
     {
         $this->osmium->clearStashedQuerystring();
 
-        $reviews = new ProductReview($this->osmium->dataSource);
+        $reviews = new ProductReview($this->database());
         $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
         $error = $isPost ? $this->save(reviews: $reviews, id: 0) : null;
 
@@ -59,7 +60,7 @@ class ReviewsController extends AdminController
         $stashedId = (int) $this->osmium->getStashedParam(key: 'id', default: 0); // Core moves query params out of $_GET
         $this->osmium->clearStashedQuerystring();
 
-        $reviews = new ProductReview($this->osmium->dataSource);
+        $reviews = new ProductReview($this->database());
         $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
         $id = $isPost ? Input::post()->int(key: 'id') : $stashedId; // The form posts to the clean address, so its id is in the body
         $error = $isPost ? $this->save(reviews: $reviews, id: $id) : null;
@@ -112,7 +113,7 @@ class ReviewsController extends AdminController
     /** @return array<string, mixed> */
     private function run(string $action, int $id): array
     {
-        $reviews = new ProductReview($this->osmium->dataSource);
+        $reviews = new ProductReview($this->database());
 
         return match ($action) {
             'unpublish' => $this->change(fn() => $reviews->setPublished(id: $id, published: false), $id, 'Unpublished', $action),
@@ -382,9 +383,18 @@ class ReviewsController extends AdminController
 
     private function logChange(string $label, int $id): void
     {
-        $row = (new ProductReview($this->osmium->dataSource))->get($id);
+        $row = (new ProductReview($this->database()))->get($id);
         $name = (string) ($row['name'] ?? 'Unknown');
 
         $this->admin->model->changelog->log(description: "{$label} review by {$name}", recordType: self::RECORD_TYPE, recordId: $id);
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
     }
 }
